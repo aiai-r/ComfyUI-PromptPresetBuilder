@@ -8,6 +8,9 @@ Supported syntax:
     \\{ \\| \\}       -> escape
 
 Unclosed braces are tolerated: the group is closed at end of string.
+
+Comments: everything from `#` to the end of the line is removed first.
+A line that holds only a comment is removed entirely.
 """
 
 import re
@@ -83,8 +86,21 @@ def _render(parts, rng):
     return "".join(out)
 
 
+def strip_comments(text):
+    """Remove `#` comments; drop lines that become empty because of one."""
+    lines = []
+    for line in text.split("\n"):
+        if "#" in line:
+            line = line.split("#", 1)[0].rstrip()
+            if not line.strip():
+                continue
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def resolve(text, rng):
     """Resolve dynamic syntax in `text` using `rng` (a random.Random)."""
+    text = strip_comments(text or "")
     if not text or "{" not in text:
         return text or ""
     parts, _ = _parse_sequence(text, 0, "")
